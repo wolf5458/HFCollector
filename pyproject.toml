@@ -1,0 +1,41 @@
+[project]
+name = "hfcollector"
+version = "0.1.0"
+description = "羽绒行业信息采集系统：FastAPI 后端、CLI 和 Web 管理界面"
+requires-python = ">=3.12"
+dependencies = [
+    "apscheduler>=3.10.4",
+    "beautifulsoup4>=4.12.3",
+    "fastapi>=0.115.0",
+    "feedparser>=6.0.11",
+    "httpx>=0.27.2",
+    "pydantic-settings>=2.5.2",
+    "python-dateutil>=2.9.0.post0",
+    "rich>=13.9.2",
+    "sqlalchemy>=2.0.35",
+    "typer>=0.12.5",
+    "uvicorn[standard]>=0.30.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3",
+    "ruff>=0.6.9",
+]
+
+[project.scripts]
+hfc = "hfc_collector.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hfc_collector"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

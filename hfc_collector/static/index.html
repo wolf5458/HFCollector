@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HFCollector</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260611-content-ux2" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">HF</div>
+          <div>
+            <strong>HFCollector</strong>
+            <span>行业情报采集</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i>总览</button>
+          <button class="nav-item" data-view="industries"><i data-lucide="factory"></i>行业配置</button>
+          <button class="nav-item" data-view="keywords"><i data-lucide="tags"></i>关键词</button>
+          <button class="nav-item" data-view="sources"><i data-lucide="database"></i>信息源</button>
+          <button class="nav-item" data-view="articles"><i data-lucide="newspaper"></i>采集结果</button>
+          <button class="nav-item" data-view="brief"><i data-lucide="book-open-text"></i>行业简报</button>
+          <button class="nav-item" data-view="runs"><i data-lucide="play-circle"></i>执行控制</button>
+          <button class="nav-item" data-view="logins"><i data-lucide="qr-code"></i>二维码登录</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="pageTitle">总览</h1>
+            <p id="pageSubtitle">羽绒行业行情、价格、品牌、政策和外贸信息采集</p>
+          </div>
+          <div class="top-actions">
+            <select id="industrySelect" class="control"></select>
+            <button
+              id="runNowBtn"
+              class="primary"
+              title="对当前选择的行业执行：关键词扩展、信息源发现、Pipeline 采集、五维评分和入库"
+            ><i data-lucide="zap"></i>执行当前行业采集</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="metric-grid">
+            <div class="metric"><span>信息源</span><strong id="metricSources">0</strong></div>
+            <div class="metric"><span>公众号源</span><strong id="metricWechat">0</strong></div>
+            <div class="metric"><span>采集文章</span><strong id="metricArticles">0</strong></div>
+            <div class="metric"><span>最近运行</span><strong id="metricRun">-</strong></div>
+          </div>
+          <div class="split">
+            <section class="panel">
+              <div class="panel-head"><h2>高优先级信息源</h2></div>
+              <div id="topSources" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>执行日志</h2></div>
+              <div id="recentRuns" class="list compact"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="industries" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>行业配置</h2>
+              <button id="newIndustryBtn" class="secondary"><i data-lucide="plus"></i>新增</button>
+            </div>
+            <form id="industryForm" class="form-grid hidden">
+              <label class="field">
+                <span>行业名称</span>
+                <input id="industryName" class="control" placeholder="例如：羽绒" required />
+              </label>
+              <label class="field wide">
+                <span>关注点</span>
+                <textarea
+                  id="industryFocus"
+                  class="control textarea"
+                  rows="3"
+                  placeholder="可填 1 个或多个关注点，用顿号、逗号或换行分隔；例如：行情走势、价格、外贸进出口、政策标准"
+                ></textarea>
+                <small>多个关注点会一起用于关键词扩展、AI 平台提问和信息源评分。</small>
+              </label>
+              <label class="check"><input id="industryDefault" type="checkbox" />默认</label>
+              <button id="industrySaveBtn" class="primary" type="submit"><i data-lucide="save"></i>保存</button>
+              <div id="industryFormStatus" class="form-status"></div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>行业</th><th>关注点</th><th>默认</th><th>创建时间</th><th>操作</th></tr></thead>
+                <tbody id="industryRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="keywords" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>关键词管理</h2>
+              <form id="keywordForm" class="inline-form">
+                <input id="keywordValue" class="control" placeholder="新增关键词" required />
+                <button class="primary" type="submit"><i data-lucide="plus"></i>添加</button>
+              </form>
+            </div>
+            <div id="keywordChips" class="chips"></div>
+          </div>
+        </section>
+
+        <section id="sources" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>信息源管理</h2>
+              <div class="segmented">
+                <button class="seg active" data-status="">全部</button>
+                <button class="seg" data-status="normal">正常</button>
+                <button class="seg" data-status="pending">待淘汰</button>
+                <button class="seg" data-status="protected">保活</button>
+                <button class="seg" data-status="eliminated">已淘汰</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>名称</th><th>类型</th><th>总分</th><th>五维评分</th><th>状态</th><th>来源</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="sourceRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="articles" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>采集结果</h2>
+              <button id="refreshArticlesBtn" class="secondary"><i data-lucide="refresh-cw"></i>刷新</button>
+            </div>
+            <div id="articleList" class="article-list"></div>
+          </div>
+        </section>
+
+        <section id="brief" class="view">
+          <div class="brief-layout">
+            <section class="panel brief-main">
+              <div class="panel-head">
+                <h2>行业简报</h2>
+                <div class="row-actions">
+                  <button id="generateBriefBtn" class="primary"><i data-lucide="wand-sparkles"></i>生成简报</button>
+                  <button id="refreshBriefBtn" class="secondary"><i data-lucide="refresh-cw"></i>刷新</button>
+                </div>
+              </div>
+              <div id="briefList" class="brief-list"></div>
+            </section>
+            <aside class="panel brief-aside">
+              <h2>筛选逻辑</h2>
+              <div class="brief-rules">
+                <span>文章级 AI 评分</span>
+                <span>行业相关度阈值</span>
+                <span>主题去重，避免模板化重复</span>
+                <span>来源和主题配额</span>
+                <span>最多 20 篇，默认 10 篇</span>
+                <span>原始采集保留，简报只取精华</span>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="runs" class="view">
+          <div class="split">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>执行控制</h2>
+                <button id="runAsyncBtn" class="primary"><i data-lucide="play"></i>后台执行</button>
+              </div>
+              <div class="run-explain">
+                <strong>当前执行范围</strong>
+                <span>所选行业的关键词扩展 → AI 平台信息源发现 → 公众号专项 → Pipeline 采集 → 五维评分 → SQLite 入库。</span>
+              </div>
+              <div class="toolbar">
+                <button id="enableSchedulerBtn" class="secondary"><i data-lucide="calendar-check"></i>开启定时</button>
+                <button id="disableSchedulerBtn" class="secondary danger"><i data-lucide="calendar-x"></i>关闭定时</button>
+              </div>
+              <pre id="lastRunSummary" class="codebox compact-code"></pre>
+              <pre id="schedulerState" class="codebox"></pre>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>运行记录</h2></div>
+              <div id="runList" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="logins" class="view">
+          <div class="panel">
+            <div class="panel-head"><h2>二维码登录</h2></div>
+            <div class="login-grid">
+              <button class="login-card" data-provider="deepseek"><i data-lucide="bot"></i><strong>DeepSeek</strong><span>AI 平台</span></button>
+              <button class="login-card" data-provider="doubao"><i data-lucide="message-square-text"></i><strong>豆包</strong><span>AI 平台</span></button>
+              <button class="login-card" data-provider="qwen"><i data-lucide="sparkles"></i><strong>千问</strong><span>AI 平台</span></button>
+              <button class="login-card" data-provider="yuanbao"><i data-lucide="message-circle"></i><strong>混元/元宝</strong><span>AI 平台</span></button>
+              <button class="login-card" data-provider="gemini"><i data-lucide="gem"></i><strong>Gemini</strong><span>AI 平台</span></button>
+              <button class="login-card" data-provider="wechat"><i data-lucide="messages-square"></i><strong>微信公众号</strong><span>导出服务</span></button>
+            </div>
+            <div class="wechat-auth">
+              <div>
+                <strong>公众号导出服务</strong>
+                <span id="wechatExporterState">检测中...</span>
+              </div>
+              <div class="row-actions">
+                <a id="openWechatExporterBtn" class="secondary" href="http://127.0.0.1:3000" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>打开登录页</a>
+                <button id="detectWechatAuthBtn" class="primary"><i data-lucide="scan-search"></i>检测并保存授权</button>
+              </div>
+              <form id="wechatAuthForm" class="inline-form">
+                <input id="wechatAuthKeyInput" class="control" placeholder="自动检测失败时，可粘贴 auth-key" />
+                <button class="secondary" type="submit"><i data-lucide="key-round"></i>保存 auth-key</button>
+              </form>
+            </div>
+            <div id="loginSessions" class="list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="briefModal" class="modal hidden" aria-hidden="true">
+      <div id="briefModalBackdrop" class="modal-backdrop"></div>
+      <section class="brief-detail" aria-label="行业简报详情">
+        <button id="closeBriefModal" class="icon-btn brief-close" title="关闭"><i data-lucide="x"></i></button>
+        <div id="briefDetailContent"></div>
+      </section>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="/static/app.js?v=20260611-content-ux2"></script>
+  </body>
+</html>

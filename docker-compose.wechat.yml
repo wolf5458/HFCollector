@@ -1,0 +1,11 @@
+services:
+  wechat-article-exporter:
+    image: ghcr.io/wechat-article/wechat-article-exporter:latest
+    container_name: wechat-article-exporter
+    restart: unless-stopped
+    environment:
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data/wechat-article-exporter:/app/.data
